@@ -12,7 +12,6 @@ const supabaseClient = window.supabase.createClient(
 );
 
 
-
 /* =========================================
    2. ELEMENTOS DA TELA
 ========================================= */
@@ -37,7 +36,19 @@ const HOME_URL = new URL(
 
 
 /* =========================================
-   4. EXIBIR MENSAGENS
+   4. LOGIN LOCAL PARA APRESENTAÇÃO
+========================================= */
+
+const LOGIN_DEMO = {
+    email: "demo@foco.com",
+    senha: "foco123"
+};
+
+const DEMO_SESSION_KEY = "foco_demo_logado";
+
+
+/* =========================================
+   5. EXIBIR MENSAGENS
 ========================================= */
 
 function showMessage(message, color = "#e04444") {
@@ -51,12 +62,10 @@ function showMessage(message, color = "#e04444") {
 
 
 /* =========================================
-   5. REDIRECIONAR PARA HOME
+   6. REDIRECIONAR PARA HOME
 ========================================= */
 
 function redirecionarHome() {
-
-    console.log("Redirecionando para:", HOME_URL);
 
     window.location.assign(HOME_URL);
 
@@ -64,7 +73,7 @@ function redirecionarHome() {
 
 
 /* =========================================
-   6. MOSTRAR E OCULTAR SENHA
+   7. MOSTRAR E OCULTAR SENHA
 ========================================= */
 
 if (togglePassword && passwordInput) {
@@ -85,42 +94,16 @@ if (togglePassword && passwordInput) {
 
 
 /* =========================================
-   7. VERIFICAR SESSÃO EXISTENTE
+   8. VERIFICAR SESSÃO EXISTENTE
+   NÃO REDIRECIONA AUTOMATICAMENTE
 ========================================= */
 
-async function verificarSessao() {
-
-    try {
-
-        const { data, error } =
-            await supabaseClient.auth.getSession();
-
-        if (error) throw error;
-
-        if (data.session) {
-
-            console.log("Usuário já está conectado.");
-
-            redirecionarHome();
-
-        }
-
-    } catch (error) {
-
-        console.error(
-            "Erro ao verificar sessão:",
-            error
-        );
-
-    }
-
-}
-
-verificarSessao();
+// A tela de login sempre será exibida.
+// Não verificamos sessões salvas nesta página.
 
 
 /* =========================================
-   8. REALIZAR LOGIN
+   9. REALIZAR LOGIN
 ========================================= */
 
 if (loginForm) {
@@ -130,8 +113,10 @@ if (loginForm) {
         event.preventDefault();
 
         if (!emailInput || !passwordInput || !loginButton) {
+
             showMessage("Erro ao carregar os campos do login.");
             return;
+
         }
 
         const email = emailInput.value.trim();
@@ -140,7 +125,6 @@ if (loginForm) {
         if (!email || !password) {
 
             showMessage("Preencha todos os campos.");
-
             return;
 
         }
@@ -155,6 +139,26 @@ if (loginForm) {
 
         showMessage("");
 
+        // LOGIN LOCAL DE APRESENTAÇÃO
+        if (
+            email === LOGIN_DEMO.email &&
+            password === LOGIN_DEMO.senha
+        ) {
+
+            localStorage.setItem(DEMO_SESSION_KEY, "true");
+
+            showMessage(
+                "Acesso de demonstração liberado!",
+                "#16a085"
+            );
+
+            setTimeout(redirecionarHome, 500);
+
+            return;
+
+        }
+
+        // LOGIN NORMAL PELO SUPABASE
         try {
 
             const { data, error } =
@@ -174,11 +178,6 @@ if (loginForm) {
             showMessage(
                 "Login realizado com sucesso!",
                 "#16a085"
-            );
-
-            console.log(
-                "Login realizado:",
-                data.user.email
             );
 
             redirecionarHome();
@@ -209,7 +208,7 @@ if (loginForm) {
 
 
 /* =========================================
-   9. RECUPERAÇÃO DE SENHA
+   10. RECUPERAÇÃO DE SENHA
 ========================================= */
 
 if (forgotPassword) {
@@ -256,10 +255,7 @@ if (forgotPassword) {
 
         } catch (error) {
 
-            console.error(
-                "Erro na recuperação:",
-                error
-            );
+            console.error("Erro na recuperação:", error);
 
             showMessage(
                 "Não foi possível enviar o e-mail. Tente novamente."
@@ -270,4 +266,3 @@ if (forgotPassword) {
     });
 
 }
-
